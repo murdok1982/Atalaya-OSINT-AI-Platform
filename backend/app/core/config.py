@@ -73,9 +73,19 @@ class Settings(BaseSettings):
     ANTHROPIC_DEFAULT_MODEL: str = "claude-haiku-4-5-20251001"
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_DEFAULT_MODEL: str = "meta-llama/llama-3.1-8b-instruct:free"
-    LLM_FALLBACK_CHAIN: list[str] = ["ollama", "openai", "anthropic", "openrouter"]
+    LLM_FALLBACK_CHAIN: list[str] = ["ollama"]
     LLM_MAX_RETRIES: int = 3
     LLM_REQUEST_TIMEOUT: int = 120
+
+    # State-grade LLM gating
+    # When False (default), external LLM providers (OpenAI/Anthropic/OpenRouter)
+    # are NOT registered at startup. Only Ollama (local) is active. This is
+    # the sovereign default — only flip to True after a documented risk
+    # acceptance for unclassified-only workflows.
+    ENABLE_EXTERNAL_FALLBACK: bool = False
+    # When True, refuses to start in production with insecure default
+    # secrets or missing required credentials.
+    STATE_GRADE_MODE: bool = True
 
     # Telegram
     TELEGRAM_BOT_TOKEN: str = ""
@@ -230,6 +240,14 @@ class Settings(BaseSettings):
             raise ValueError("CORS_ORIGINS must not contain '*' in production")
         if "*" in self.ALLOWED_HOSTS:
             raise ValueError("ALLOWED_HOSTS must not contain '*' in production")
+
+        # State-grade additional invariants
+        if self.STATE_GRADE_MODE and self.ENABLE_EXTERNAL_FALLBACK:
+            raise ValueError(
+                "STATE_GRADE_MODE=true is incompatible with ENABLE_EXTERNAL_FALLBACK=true. "
+                "External LLM providers (OpenAI/Anthropic/OpenRouter) are forbidden "
+                "in state-grade mode. Disable one of the flags or accept the risk."
+            )
 
         return self
 

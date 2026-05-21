@@ -1,48 +1,112 @@
 <div align="center">
-  <img src="global_intel_map_tactical.png" width="100%" alt="Atalaya Global Intelligence Map">
-  <h1>👁️ ATALAYA OSINT AI PLATFORM v2.0</h1>
-  <p><b>CENTRO DE MANDO Y CONTROL DE INTELIGENCIA MULTI-DISCIPLINA</b></p>
-  <p><i>State-grade intelligence collection, multi-INT fusion, and automated reporting system</i></p>
 
-  [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg?logo=python&logoColor=white)](https://python.org)
-  [![Next.js](https://img.shields.io/badge/Next.js-14+-black.svg?logo=next.js&logoColor=white)](https://nextjs.org/)
-  [![Security](https://img.shields.io/badge/Security-Military--Grade-red.svg)](https://github.com/murdok1982/Atalaya-OSINT-AI-Platform)
-  [![Classification](https://img.shields.io/badge/Classification-TOP--SECRET-black.svg)](https://github.com/murdok1982/Atalaya-OSINT-AI-Platform)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/atalaya-banner.svg">
+  <img src="docs/images/atalaya-banner.svg" alt="Atalaya OSINT AI Platform — Multi-INT Fusion" width="100%">
+</picture>
+
+<br>
+<br>
+
+<a href="#"><img src="https://img.shields.io/badge/CLASIFICACIÓN-RESTRINGIDO-darkred?style=for-the-badge" alt="Clasificación"></a>
+<a href="compliance/STANAG_4774_4778.md"><img src="https://img.shields.io/badge/STANAG-4774_·_4778-1e40af?style=for-the-badge" alt="STANAG"></a>
+<a href="compliance/ENS_ALTA_matrix.md"><img src="https://img.shields.io/badge/ENS-ALTA-0f172a?style=for-the-badge" alt="ENS"></a>
+<a href="compliance/consolidated_compliance_dashboard.md"><img src="https://img.shields.io/badge/NIST-800--171_·_172-005ea6?style=for-the-badge" alt="NIST"></a>
+<a href="https://www.python.org"><img src="https://img.shields.io/badge/Python-3.11+-blue.svg?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
+<br>
+<a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-14-black.svg?style=for-the-badge&logo=next.js" alt="Next.js"></a>
+<a href="#"><img src="https://img.shields.io/badge/Despliegue-AIR--GAP_ONPREM-000000?style=for-the-badge" alt="Despliegue"></a>
+<a href="#"><img src="https://img.shields.io/badge/LLM-Qwen_·_Llama_LOCAL-d97706?style=for-the-badge" alt="LLM"></a>
+<a href="#"><img src="https://img.shields.io/badge/8_DISCIPLINAS-MULTI--INT-22d3ee?style=for-the-badge" alt="Multi-INT"></a>
+<a href="#"><img src="https://img.shields.io/badge/Licencia-MIT_uso_restringido-eab308?style=for-the-badge" alt="License"></a>
+
+<br>
+<br>
+
+### 👁 **ATALAYA — Plataforma de Inteligencia Multi-INT con IA Soberana**
+
+**Centro de Mando y Control de Inteligencia · Versión 2.0**
+
+<br>
+
+<sub>OSINT · SOCMINT · GEOINT · IMINT · FININT · CYBINT · DARKWEB · FUSION ENGINE</sub>
+
+<br>
+
+[**🚀 Despliegue**](#-despliegue-operativo) ·
+[**🏗 Arquitectura**](#-arquitectura-de-la-plataforma) ·
+[**📋 Documentación**](#-documentación-operativa) ·
+[**📊 Compliance**](#-cumplimiento-estatal) ·
+[**🛠 Capacidades**](#-capacidades-multi-int)
+
 </div>
 
 ---
 
-## 🎖️ VISIÓN ESTRATÉGICA
-
-**ATALAYA** ha evolucionado de una herramienta de recolección de datos a una plataforma de **Inteligencia de Grado Estatal**. Diseñada para analistas de inteligencia, operativos de ciberseguridad y unidades de defensa, Atalaya v2.0 proporciona una visión holística de amenazas mediante la fusión de múltiples disciplinas de inteligencia en tiempo real.
-
-> [!IMPORTANT]
-> **DOCUMENTACIÓN CLASIFICADA:** El acceso a esta plataforma requiere niveles de autorización adecuados. Toda actividad es registrada en una cadena de custodia inmutable mediante *Hash Chaining*.
+> [!CAUTION]
+> **DOCUMENTACIÓN CLASIFICADA — USO RESTRINGIDO.**
+> El acceso a esta plataforma requiere niveles de autorización adecuados. Toda actividad es registrada en una **cadena de custodia inmutable mediante hash chaining (SHA-256)** y firmada criptográficamente. La distribución, posesión o uso fuera del marco autorizado constituye delito penal conforme al Código Penal arts. 197-264 y normativa internacional aplicable.
 
 ---
 
-## 📊 CAPACIDADES TÁCTICAS (Multi-INT)
+## 🎖 Visión Estratégica
 
-Atalaya integra 8 disciplinas de inteligencia bajo un único motor de fusión correlacional:
+<table>
+<tr>
+<td width="35%" align="center">
+<img src="docs/images/atalaya-logo.svg" alt="Atalaya Logo" width="260">
+</td>
+<td width="65%" valign="top">
 
-| Disciplina | Descripción | Estado |
-|:---|:---|:---:|
-| **OSINT** | Inteligencia de fuentes abiertas: DNS, IP, Dominios, Infraestructura. | ✅ OPERATIVO |
-| **SOCMINT** | Inteligencia de Redes Sociales: Análisis de grafos de influencia y perfiles. | ✅ OPERATIVO |
-| **GEOINT** | Inteligencia Geoespacial: Análisis satelital y mapas tácticos dinámicos. | ✅ OPERATIVO |
-| **IMINT** | Inteligencia de Imágenes: EXIF profundo, OCR, análisis de manipulación. | ✅ OPERATIVO |
-| **FININT** | Inteligencia Financiera: Rastreo de cripto-activos y detección de AML. | ✅ OPERATIVO |
-| **CYBINT** | Inteligencia de Ciberamenazas: Mapeo MITRE ATT&CK e IoCs. | ✅ OPERATIVO |
-| **DARKWEB** | Monitoreo de Dark Web: Breach databases y paste sites. | ✅ OPERATIVO |
-| **MULTI-INT FUSION** | Correlación cruzada inteligente de todas las fuentes anteriores. | ✅ OPERATIVO |
+**ATALAYA** ha evolucionado de una herramienta de recolección OSINT a una **plataforma de Inteligencia de Grado Estatal**. Diseñada para analistas de inteligencia, operativos de ciberseguridad y unidades de defensa, Atalaya v2.0 proporciona una **visión holística de amenazas** mediante la fusión de múltiples disciplinas de inteligencia en tiempo real.
+
+**¿Qué resuelve?**
+- Recolectar, fusionar y correlacionar 8 disciplinas INT bajo un único motor
+- Operar con **soberanía total** mediante LLM local (Ollama / Qwen / Llama)
+- Generar inteligencia auditada con **cadena de custodia inmutable**
+- Exportar conforme estándares STIX 2.1 + STANAG 4774/4778
+- Desplegar en modo air-gap conforme ENS Alta + NATO INFOSEC
+
+</td>
+</tr>
+</table>
 
 ---
 
-## 🏗️ ARQUITECTURA DE MISIÓN (Event-Driven)
+## 📊 Capacidades Multi-INT
 
-La plataforma utiliza una arquitectura orientada a eventos para garantizar el procesamiento masivo y la integridad de los datos.
+Atalaya integra **8 disciplinas** bajo un único motor de fusión correlacional:
 
-### Motor de Fusión Inteligente
+<table>
+<thead>
+<tr><th>Disciplina</th><th>Capacidad</th><th>Clearance</th><th>Estado</th></tr>
+</thead>
+<tbody>
+<tr><td>🌐 <b>OSINT</b></td><td>DNS, IP, dominios, infraestructura, WHOIS</td><td>UNCLASSIFIED–RESTRICTED</td><td>✅ OPERATIVO</td></tr>
+<tr><td>👥 <b>SOCMINT</b></td><td>Grafos de influencia, perfiles, redes sociales</td><td>RESTRICTED</td><td>✅ OPERATIVO</td></tr>
+<tr><td>🛰 <b>GEOINT</b></td><td>Análisis satelital, mapas tácticos dinámicos</td><td>CONFIDENTIAL</td><td>✅ OPERATIVO</td></tr>
+<tr><td>📷 <b>IMINT</b></td><td>EXIF profundo, OCR, análisis de manipulación</td><td>CONFIDENTIAL</td><td>✅ OPERATIVO</td></tr>
+<tr><td>💰 <b>FININT</b></td><td>Rastreo cripto-activos, detección AML</td><td>CONFIDENTIAL</td><td>✅ OPERATIVO</td></tr>
+<tr><td>🛡 <b>CYBINT</b></td><td>MITRE ATT&CK mapping, IoCs, threat intel</td><td>CONFIDENTIAL</td><td>✅ OPERATIVO</td></tr>
+<tr><td>🕳 <b>DARKWEB</b></td><td>Breach databases, paste sites, mercados</td><td>SECRET</td><td>✅ OPERATIVO</td></tr>
+<tr><td>🧠 <b>FUSION</b></td><td>Correlación cruzada de todas las disciplinas</td><td>Variable</td><td>✅ OPERATIVO</td></tr>
+</tbody>
+</table>
+
+---
+
+## 🏗 Arquitectura de la Plataforma
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/atalaya-stack.svg">
+  <img src="docs/images/atalaya-stack.svg" alt="Atalaya Multi-INT Fusion Stack" width="95%">
+</picture>
+</div>
+
+<details>
+<summary><b>📐 Motor de Fusión Inteligente (mermaid)</b></summary>
+
 ```mermaid
 graph LR
     A[OSINT] --> Fusion
@@ -50,137 +114,197 @@ graph LR
     C[FININT] --> Fusion
     D[DARKWEB] --> Fusion
     E[CYBINT] --> Fusion
+    SOC[SOCMINT] --> Fusion
+    GEO[GEOINT] --> Fusion
     Fusion[Multi-INT Fusion Engine] --> G[Evaluación de Amenazas]
     Fusion --> H[Perfil de Objetivo]
     Fusion --> I[STIX 2.1 Bundle]
-    style Fusion fill:#1a1a1a,stroke:#00ff00,stroke-width:2px,color:#fff
+    Fusion --> J[BDA + STANAG 4778]
+    style Fusion fill:#1a1a1a,stroke:#22d3ee,stroke-width:3px,color:#fff
 ```
 
-### Cadena de Custodia e Integridad (Audit Chain)
+</details>
+
+<details>
+<summary><b>🔗 Cadena de Custodia e Integridad (Hash Chain)</b></summary>
+
 ```mermaid
 sequenceDiagram
+    autonumber
     participant Op as Operador
     participant Sys as Atalaya Core
-    participant DB as Audit Chain (Immutable)
-    
-    Note over Op,DB: Flujo de Integridad de Grado Forense
-    Op->>Sys: Realiza acción (búsqueda/extracción)
-    Sys->>Sys: Genera hash del evento (SHA-256)
-    Sys->>DB: Registra evento + hash del bloque anterior
-    DB-->>Sys: ACK (Bloque Enlazado)
-    Sys-->>Op: Resultado con ID de Custodia Inmutable
+    participant LLM as LLM Router (Gating)
+    participant DB as Audit Chain
+    participant Sign as Signing Officer
+
+    Note over Op,Sign: Flujo de Integridad de Grado Forense
+
+    Op->>Sys: Acción (búsqueda / extracción / análisis)
+    Sys->>LLM: Verifica classification gating
+    LLM-->>Sys: Eligible providers (local-only si >= CONFIDENTIAL)
+    Sys->>Sys: Genera hash SHA-256 del evento
+    Sys->>DB: Registra evento + prev_hash
+    DB-->>Sys: ACK con row_hash
+    Op->>Sign: Solicita firma STANAG 4778
+    Sign-->>Op: Reporte firmado Ed25519
+    Sys-->>Op: Resultado con ID de custodia inmutable
 ```
+
+</details>
 
 ---
 
-## 🛡️ SEGURIDAD Y GOBERNANZA
+## 🛡 Seguridad y Gobernanza
 
 Implementación de protocolos de seguridad militar para la protección de activos de inteligencia:
 
-*   **Protección Anti-Brute Force:** Lockout progresivo a nivel de cuenta e IP.
-*   **Gestión de Sesiones:** Revocación de tokens vía JTI con Redis-backend.
-*   **Niveles de Clasificación:** Etiquetas de seguridad `TOP_SECRET`, `SECRET`, `CONFIDENTIAL`.
-*   **WAF Integrado:** Headers de seguridad estrictos (CSP, HSTS, Permissions-Policy).
-*   **STIX/TAXII 2.1:** Intercambio estandarizado de inteligencia de amenazas.
-*   **WebSocket Real-Time:** Alertas de amenazas y actualizaciones de trabajos en vivo.
+| Capacidad | Implementación |
+|-----------|---------------|
+| **LLM Classification Gating** | Tareas ≥ CONFIDENTIAL solo Ollama local · OpenAI/Anthropic/OpenRouter `forbidden_for_classified` · fail-closed |
+| **Hash-Chain Audit** | SHA-256 chain en `core/audit.py` · WORM trigger Postgres roadmap · verify endpoint |
+| **Clasificación 6 niveles** | UNCLASSIFIED · CUI · RESTRICTED · CONFIDENTIAL · SECRET · TOP_SECRET (STANAG 4774) |
+| **MFA TOTP real** | Enrollment + ticket flow + JTI blacklist Redis · backup codes |
+| **Anti-Brute Force** | Lockout progresivo a nivel de cuenta + IP |
+| **WAF integrado** | CSP estricta · HSTS · Permissions-Policy · X-Frame-Options DENY |
+| **STIX/TAXII 2.1** | Export endpoint `/api/v1/intel/stix/export` |
+| **WebSocket Real-Time** | Alertas de amenazas + actualización de jobs en vivo |
+| **Docker hardening** | `no-new-privileges` · networks segregadas · resource limits · read-only fs |
 
 ---
 
-## 🚀 DESPLIEGUE OPERATIVO
+## 🚀 Despliegue Operativo
 
-### Inicio Rápido
+### Inicio rápido (entorno controlado)
+
 ```bash
 # Clonar repositorio
 git clone https://github.com/murdok1982/Atalaya-OSINT-AI-Platform
 cd Atalaya-OSINT-AI-Platform
 
-# Preparar entorno
+# Preparar entorno (genera secrets fuertes con openssl rand -hex 32)
 cp .env.example .env
 make generate-keys
+nano .env   # rellenar POSTGRES_PASSWORD, REDIS_PASSWORD, NEO4J_PASSWORD, SECRET_KEY
 
-# Lanzar Stack Completo (Kafka, Neo4j, Redis, PG, Monitoring)
+# Lanzar Stack Completo
 make docker-full
 ```
 
-### Servicios Disponibles
-*   **Command Center (Frontend):** `http://localhost:3000`
-*   **Intelligence API:** `http://localhost:8000/docs`
-*   **Observability (Grafana):** `http://localhost:3001`
-*   **Traffic Monitor (Prometheus):** `http://localhost:9091`
+> ⚠️ **State-grade mode**: `docker-compose.yml` rechaza arrancar si los passwords críticos no están en `.env`. Esto es intencional — no hay defaults explotables.
+
+### Servicios disponibles
+
+| Servicio | URL | Descripción |
+|----------|-----|-------------|
+| **Command Center** | http://localhost:3000 | Frontend Next.js operacional |
+| **Intelligence API** | http://localhost:8000/docs | OpenAPI/Swagger backend |
+| **Observability** | http://localhost:3001 | Grafana dashboards |
+| **Traffic Monitor** | http://localhost:9091 | Prometheus métricas |
 
 ---
 
-## 🛠️ OBSERVABILIDAD Y MÉTRICAS
+## 📚 Documentación Operativa
+
+| Documento | Audiencia |
+|-----------|-----------|
+| 📐 [Arquitectura del Stack](docs/images/atalaya-stack.svg) | Arquitectos, auditores |
+| 🏷 [STANAG 4774 + 4778](compliance/STANAG_4774_4778.md) | Signing officers, compliance |
+| 📊 [Dashboard Compliance](compliance/consolidated_compliance_dashboard.md) | Compliance officers |
+| 🇪🇸 [ENS Alta — Matriz](compliance/ENS_ALTA_matrix.md) | Auditores ENS |
+| 📋 [SOPs Operativos (7)](docs/SOPs/) | Operadores, IR Leads |
+| ⚙ [Makefile](Makefile) | DevOps |
+
+---
+
+## 📊 Cumplimiento Estatal
+
+<table>
+<thead>
+<tr><th align="left">Framework</th><th align="right">Score</th></tr>
+</thead>
+<tbody>
+<tr><td><b>ENS Alta</b> (España RD 311/2022)</td><td align="right"><b>79%</b></td></tr>
+<tr><td><b>STANAG 4774</b> (NATO Labels)</td><td align="right"><b>75%</b></td></tr>
+<tr><td><b>STANAG 4778</b> (Metadata Binding)</td><td align="right"><b>63%</b></td></tr>
+<tr><td><b>NIST SP 800-171 Rev.3</b></td><td align="right"><b>72%</b></td></tr>
+<tr><td><b>NIST SP 800-172</b> (APT)</td><td align="right"><b>40%</b></td></tr>
+<tr><td><b>DISA STIG</b> (subset)</td><td align="right"><b>91%</b></td></tr>
+<tr><td><b>ISO/IEC 27001:2022</b></td><td align="right"><b>80%</b></td></tr>
+<tr><td><b>NATO AC/35-D/1015</b> (INFOSEC)</td><td align="right"><b>77%</b></td></tr>
+</tbody>
+</table>
+
+Detalle por control en [compliance/consolidated_compliance_dashboard.md](compliance/consolidated_compliance_dashboard.md).
+
+---
+
+## 🛠 Observabilidad y Métricas
 
 Atalaya monitoriza cada operación mediante un stack completo de observabilidad:
-*   **Métricas de API:** Latencia, Tasa de errores, Rendimiento de Endpoints.
-*   **Estado del Worker:** Tasa de éxito de jobs, tiempos de procesamiento INT.
-*   **Seguridad:** Intentos de login fallidos, bloqueos de IP en tiempo real.
+
+- **Métricas de API**: latencia, tasa de errores, rendimiento de endpoints
+- **Estado del Worker**: tasa de éxito de jobs, tiempos de procesamiento INT
+- **Seguridad**: intentos de login fallidos, bloqueos de IP en tiempo real
+- **LLM**: tokens consumidos, latencia por provider, classification distribution
+- **Audit**: estado de cadena hash, eventos por hora, anomalías
 
 ---
 
-## 🤝 DONACIONES (SUPPORT THE MISSION)
+## 🧪 Tests
 
-Si este proyecto te ha sido útil y deseas apoyar su desarrollo continuo para mantenerlo en la vanguardia de la tecnología OSINT, puedes realizar una donación de forma segura:
+```bash
+cd backend
+pytest tests/ -v
 
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃  ₿  Bitcoin Donation Address  ₿   ┃
-┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
-┃                                   ┃
-┃   bc1qqphwht25vjzlptwzjyjt3sex    ┃
-┃   7e3p8twn390fkw                  ┃
-┃                                   ┃
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+# Pruebas críticas:
+# - test_llm_classification_gate.py — gating del LLM router
+# - test_classification_unified.py — enum 6-nivel + helpers
+# - test_chain_of_custody.py — hash chain integridad
+# - test_security.py — auth + MFA + rate-limit
+# - test_bruteforce.py — lockout progresivo
+# - test_intelligence.py — endpoints intel
+# - test_api.py — smoke test API
+```
 
 ---
 
-## 📜 LICENCIA Y TÉRMINOS
-Este software se entrega "tal cual" bajo licencia MIT. El uso de esta herramienta para actividades ilegales es responsabilidad exclusiva del usuario. Atalaya está diseñado para fines de investigación, defensa y análisis legítimo.
+## 📞 Soporte
+
+| | |
+|---|---|
+| **📧 Contacto técnico** | gustavolobatoclara@gmail.com |
+| **🐛 Issues** | [GitHub Issues](https://github.com/murdok1982/Atalaya-OSINT-AI-Platform/issues) |
+| **🔐 Vulnerabilidades** | GPG-cifrado · asunto `[SECURITY] [ATALAYA]` |
+
+---
+
+## 📜 Licencia
+
+**MIT** con cláusula de uso restringido — software destinado exclusivamente a uso por personal autorizado en operaciones legítimas debidamente sancionadas por autoridad competente.
+
+---
 
 <div align="center">
-  <p><b>ATALAYA v2.0 - DEFENSE BY INTELLIGENCE</b></p>
-  <p>© 2024 Murdok & Atalaya OSINT Community</p>
+
+<br>
+
+<img src="docs/images/atalaya-logo.svg" alt="Atalaya Mark" width="80">
+
+<br>
+<br>
+
+```
+╔═══════════════════════════════════════════════════════════════════════╗
+║                                                                       ║
+║     « VIGILANCIA · INTELIGENCIA · INTEGRIDAD »                        ║
+║                                                                       ║
+║                    ATALAYA OSINT AI PLATFORM                          ║
+║                                                                       ║
+║           Centro de Mando y Control · Multi-INT · 2026                ║
+║                                                                       ║
+╚═══════════════════════════════════════════════════════════════════════╝
+```
+
+<sub>Built with FastAPI · Next.js 14 · PostgreSQL 16 · Qdrant · Neo4j · Kafka · Ollama · ARQ · STIX 2.1</sub>
+
 </div>
-
----
-
-## 🎖️ CENTRO DE COMUNICACIONES Y REPORTES OFICIALES
-**NIVEL DE ACCESO:** AUTORIZADO | **DESTINATARIO:** COMANDANCIA DE DESARROLLO (gustavolobatoclara@gmail.com)
-
-A través del siguiente portal de comunicaciones, el personal autorizado puede emitir reportes de incidencias, fallas críticas en despliegue (compilación) o solicitudes de mejoras estratégicas. Seleccione la directiva correspondiente para visualizar los protocolos de envío:
-
-<details>
-<summary><b>🚨 REPORTAR QUEJA O INCIDENCIA DISCIPLINARIA / OPERATIVA</b></summary>
-<br>
-Para tramitar una queja sobre el funcionamiento, estructura o contenido del sistema, envíe un mensaje a <b>gustavolobatoclara@gmail.com</b> siguiendo este protocolo:
-<ol>
-  <li><b>Asunto:</b> [QUEJA] - Nombre del Sistema - Breve descripción.</li>
-  <li><b>Cuerpo del mensaje:</b> Detallar claramente la incidencia, impacto operativo y, si es posible, la evidencia (capturas o logs).</li>
-  <li><b>Prioridad:</b> Indicar si es de atención inmediata o diferida.</li>
-</ol>
-</details>
-
-<details>
-<summary><b>🛠️ REPORTE DE PROBLEMAS DE COMPILACIÓN O DESPLIEGUE</b></summary>
-<br>
-Si experimenta fallos durante la fase de compilación o instalación del sistema, reporte a <b>gustavolobatoclara@gmail.com</b> con la siguiente estructura técnica:
-<ol>
-  <li><b>Asunto:</b> [COMPILACIÓN] - Falla en entorno &lt;Entorno/OS&gt;.</li>
-  <li><b>Especificaciones:</b> Sistema Operativo, versión de dependencias y herramientas de compilación utilizadas.</li>
-  <li><b>Traza de Error (Logs):</b> Adjunte el log completo de errores proporcionado por la terminal (en formato texto o captura legible).</li>
-  <li><b>Pasos de Reproducción:</b> Secuencia exacta de comandos ejecutados antes del fallo crítico.</li>
-</ol>
-</details>
-
-<details>
-<summary><b>💡 SUGERENCIAS O SOLICITUDES DE DESARROLLO</b></summary>
-<br>
-Para proponer nuevas capacidades tácticas, módulos de inteligencia o mejoras de arquitectura, envíe su solicitud a <b>gustavolobatoclara@gmail.com</b>:
-<ol>
-  <li><b>Asunto:</b> [PROPUESTA] - Mejora o Nuevo Módulo.</li>
-  <li><b>Objetivo Táctico:</b> ¿Qué problema resuelve o qué ventaja proporciona esta nueva característica?</li>
-  <li><b>Viabilidad:</b> (Opcional) Posible enfoque técnico o herramientas recomendadas para su implementación.</li>
-</ol>
-</details>
-
----

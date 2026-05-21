@@ -8,9 +8,31 @@
 export type ClassificationLevel =
   | 'UNCLASSIFIED'
   | 'CUI'
+  | 'RESTRICTED'
   | 'CONFIDENTIAL'
   | 'SECRET'
   | 'TOP_SECRET'
+
+/** Numeric ordering for clearance gating — higher = more restricted. */
+export const CLASSIFICATION_ORDER: Record<ClassificationLevel, number> = {
+  UNCLASSIFIED: 0,
+  CUI: 1,
+  RESTRICTED: 2,
+  CONFIDENTIAL: 3,
+  SECRET: 4,
+  TOP_SECRET: 5,
+}
+
+/** TLP labels (FIRST.org standard). */
+export type TLP = 'TLP:CLEAR' | 'TLP:GREEN' | 'TLP:AMBER' | 'TLP:AMBER+STRICT' | 'TLP:RED'
+
+/** Does the user's clearance permit access to the resource? */
+export function canAccess(
+  userClearance: ClassificationLevel,
+  resourceClassification: ClassificationLevel,
+): boolean {
+  return CLASSIFICATION_ORDER[userClearance] >= CLASSIFICATION_ORDER[resourceClassification]
+}
 
 export const CLASSIFICATION_COOKIE = 'ATALAYA_SESSION_CLASSIFICATION'
 
@@ -33,6 +55,11 @@ const STYLES: Record<ClassificationLevel, ClassificationStyle> = {
     bandClass: 'bg-blue-700 text-white',
     label: 'CUI',
     longLabel: 'CONTROLLED UNCLASSIFIED INFORMATION',
+  },
+  RESTRICTED: {
+    bandClass: 'bg-yellow-600 text-black',
+    label: 'RESTRICTED',
+    longLabel: 'NATO RESTRICTED · DIFUSIÓN LIMITADA',
   },
   CONFIDENTIAL: {
     bandClass: 'bg-blue-900 text-white',
@@ -60,6 +87,7 @@ export function getClassificationStyle(
 const VALID: ReadonlySet<string> = new Set<ClassificationLevel>([
   'UNCLASSIFIED',
   'CUI',
+  'RESTRICTED',
   'CONFIDENTIAL',
   'SECRET',
   'TOP_SECRET',

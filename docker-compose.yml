@@ -4,7 +4,7 @@ services:
     container_name: atalaya-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-atalaya}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atalaya_pass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required in .env}
       POSTGRES_DB: ${POSTGRES_DB:-atalaya_db}
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -33,14 +33,14 @@ services:
       redis-server
       --maxmemory 256mb
       --maxmemory-policy allkeys-lru
-      --requirepass ${REDIS_PASSWORD:-redis_secure_pass}
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD required in .env}
       --appendonly yes
     volumes:
       - redis_data:/data
     expose:
       - "6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_secure_pass}", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:?REDIS_PASSWORD required in .env}", "ping"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -81,7 +81,7 @@ services:
     image: neo4j:5.21.0
     container_name: atalaya-neo4j
     environment:
-      NEO4J_AUTH: ${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD:-neo4j_pass}
+      NEO4J_AUTH: ${NEO4J_USERNAME:-neo4j}/${NEO4J_PASSWORD:?NEO4J_PASSWORD required in .env}
       NEO4J_dbms_memory_pagecache_size: 1G
       NEO4J_dbms_memory_heap_max__size: 2G
     volumes:
@@ -91,7 +91,7 @@ services:
       - "7474"
       - "7687"
     healthcheck:
-      test: ["CMD", "cypher-shell", "-u", "${NEO4J_USERNAME:-neo4j}", "-p", "${NEO4J_PASSWORD:-neo4j_pass}", "RETURN 1"]
+      test: ["CMD", "cypher-shell", "-u", "${NEO4J_USERNAME:-neo4j}", "-p", "${NEO4J_PASSWORD:?NEO4J_PASSWORD required in .env}", "RETURN 1"]
       interval: 15s
       timeout: 10s
       retries: 5
@@ -154,14 +154,14 @@ services:
     env_file: .env
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-production}
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-atalaya}:${POSTGRES_PASSWORD:-atalaya_pass}@postgres:5432/${POSTGRES_DB:-atalaya_db}
-      SYNC_DATABASE_URL: postgresql://${POSTGRES_USER:-atalaya}:${POSTGRES_PASSWORD:-atalaya_pass}@postgres:5432/${POSTGRES_DB:-atalaya_db}
-      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secure_pass}@redis:6379/0
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_secure_pass}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-atalaya}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required in .env}@postgres:5432/${POSTGRES_DB:-atalaya_db}
+      SYNC_DATABASE_URL: postgresql://${POSTGRES_USER:-atalaya}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required in .env}@postgres:5432/${POSTGRES_DB:-atalaya_db}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required in .env}@redis:6379/0
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required in .env}
       QDRANT_URL: http://qdrant:6333
       NEO4J_URI: bolt://neo4j:7687
       NEO4J_USERNAME: ${NEO4J_USERNAME:-neo4j}
-      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-neo4j_pass}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?NEO4J_PASSWORD required in .env}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     volumes:
       - evidence_data:/var/atalaya/evidence
@@ -205,13 +205,13 @@ services:
     env_file: .env
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-production}
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-atalaya}:${POSTGRES_PASSWORD:-atalaya_pass}@postgres:5432/${POSTGRES_DB:-atalaya_db}
-      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_secure_pass}@redis:6379/0
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_secure_pass}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-atalaya}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required in .env}@postgres:5432/${POSTGRES_DB:-atalaya_db}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD required in .env}@redis:6379/0
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD required in .env}
       QDRANT_URL: http://qdrant:6333
       NEO4J_URI: bolt://neo4j:7687
       NEO4J_USERNAME: ${NEO4J_USERNAME:-neo4j}
-      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-neo4j_pass}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?NEO4J_PASSWORD required in .env}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     volumes:
       - evidence_data:/var/atalaya/evidence
