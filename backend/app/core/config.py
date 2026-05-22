@@ -4,10 +4,10 @@ import secrets
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-_INSECURE_SECRET = "CHANGE_ME_in_production"
+_INSECURE_SECRET = "CHANGE_ME_IN_PRODUCTION_abcdef1234567890"
 
 
 class Settings(BaseSettings):
@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     APP_VERSION: str = "2.0.0"
     ENVIRONMENT: Literal["development", "staging", "production", "testing"] = "development"
     LOG_LEVEL: str = "INFO"
-    SECRET_KEY: str = _INSECURE_SECRET
+    SECRET_KEY: str = Field(default=_INSECURE_SECRET, min_length=32)
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
