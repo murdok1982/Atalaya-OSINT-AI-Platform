@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+import asyncio
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -45,11 +46,21 @@ async def app_lifespan(app: FastAPI):
 
     await event_bus.initialize()
 
+    async def wait_for_redis(max_retries=5, delay=2):
+        for i in range(max_retries):
+            try:
+                redis = await get_redis_pool()
+                await redis.ping()
+                return redis
+            except Exception:
+                if i < max_retries - 1:
+                    await asyncio.sleep(delay * (2 ** i))
+        raise RuntimeError("Redis not available after retries")
+
     try:
-        redis_client = await get_redis_pool()
-        if redis_client is not None:
-            tb._redis = redis_client
-            rate_limiter._redis = redis_client
+        redis_client = await wait_for_redis()
+        tb._redis = redis_client
+        rate_limiter._redis = redis_client
     except Exception as exc:  # noqa: BLE001
         from app.core.logging import get_logger
         get_logger("main").warning("redis_unavailable_at_startup", error=str(exc))
