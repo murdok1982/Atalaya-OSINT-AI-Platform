@@ -1,4 +1,5 @@
 from __future__ import annotations
+import hispan_shield_guardian  # noqa: F401
 
 import uuid
 import asyncio
