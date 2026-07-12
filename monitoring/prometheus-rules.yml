@@ -1,0 +1,84 @@
+groups:
+  - name: atalaya_alerts
+    interval: 30s
+    rules:
+      - alert: QueueEnqueueFailures
+        expr: rate(atalaya_queue_enqueued_total{status="failed"}[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Job enqueue failures detected"
+          description: "Rate of failed enqueues over 5 min: {{ $value | humanize }}"
+
+      - alert: QueueBacklogHigh
+        expr: atalaya_queue_depth > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Queue backlog exceeds 100 jobs"
+          description: "Current queue depth: {{ $value }}"
+
+      - alert: AuthFailureRateHigh
+        expr: rate(atalaya_auth_failures_total[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High authentication failure rate"
+          description: "Auth failures over 5 min: {{ $value | humanize }}/s"
+
+      - alert: DatabaseDown
+        expr: atalaya_database_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database is unreachable"
+          description: "PostgreSQL connectivity check failed"
+
+      - alert: RedisDown
+        expr: atalaya_redis_up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is unreachable"
+          description: "Redis connectivity check failed"
+
+      - alert: HighAPIErrorRate
+        expr: rate(atalaya_http_requests_total{status="5xx"}[5m]) / rate(atalaya_http_requests_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API error rate above 5%"
+          description: "5xx rate over 5 min: {{ $value | humanizePercentage }}"
+
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, rate(atalaya_http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 API latency exceeds 2s"
+          description: "p95 latency over 5 min: {{ $value }}s"
+
+      - alert: JobFailureRateHigh
+        expr: rate(atalaya_queue_duration_seconds_count{status="failed"}[5m]) / rate(atalaya_queue_duration_seconds_count[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Job failure rate above 10%"
+          description: "Failure rate over 5 min: {{ $value | humanizePercentage }}"
+
+      - alert: DeadLetterJobs
+        expr: rate(atalaya_queue_dead_letter_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Jobs moved to dead-letter queue"
+          description: "Dead-letter rate over 5 min: {{ $value | humanize }}"

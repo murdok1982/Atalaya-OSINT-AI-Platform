@@ -1,0 +1,71 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: monthly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Madrid
+    labels:
+      - dependencies
+      - python
+    open-pull-requests-limit: 10
+    reviewers:
+      - murdok1982
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Madrid
+    labels:
+      - dependencies
+      - javascript
+    open-pull-requests-limit: 10
+    reviewers:
+      - murdok1982
+
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: monthly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Madrid
+    labels:
+      - dependencies
+      - docker
+    open-pull-requests-limit: 5
+    reviewers:
+      - murdok1982
+
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule:
+      interval: monthly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Madrid
+    labels:
+      - dependencies
+      - docker
+    open-pull-requests-limit: 5
+    reviewers:
+      - murdok1982
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Madrid
+    labels:
+      - dependencies
+      - ci
+    open-pull-requests-limit: 5
+    reviewers:
+      - murdok1982

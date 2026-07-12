@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.job import JobStatus
 
@@ -12,7 +12,7 @@ class JobCreate(BaseModel):
     case_id: str | None = None
     job_type: str = "COORDINATOR"
     task_description: str | None = None
-    input_params: dict[str, Any] = {}
+    input_params: dict[str, Any] = Field(default_factory=dict)
 
 
 class JobResponse(BaseModel):

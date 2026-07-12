@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { api, setAccessToken } from '@/lib/api'
+import { api } from '@/lib/api'
 import { Hexagon, Eye, EyeOff, Loader2, KeyRound } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -30,8 +30,6 @@ export default function LoginPage() {
         toast.message('Multi-factor authentication required')
         return
       }
-      if (!res.access_token) throw new Error('Server returned no access token')
-      setAccessToken(res.access_token, res.refresh_token)
       router.push('/')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Invalid credentials')
@@ -53,9 +51,7 @@ export default function LoginPage() {
     }
     setLoading(true)
     try {
-      const res = await api.verifyMfa({ mfa_ticket: mfaTicket, code: mfaCode })
-      if (!res.access_token) throw new Error('Server returned no access token')
-      setAccessToken(res.access_token, res.refresh_token)
+      await api.verifyMfa({ mfa_ticket: mfaTicket, code: mfaCode })
       router.push('/')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Invalid MFA code')

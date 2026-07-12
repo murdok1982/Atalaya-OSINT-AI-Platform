@@ -24,8 +24,8 @@ export default function JobsPage() {
       await api.cancelJob(jobId)
       toast.success('Job cancelled')
       mutate()
-    } catch (e: any) {
-      toast.error(e.message)
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'Cancel failed')
     }
   }
 
@@ -33,7 +33,7 @@ export default function JobsPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Job Queue</h1>
-        <button onClick={() => mutate()} className="p-2 rounded-lg bg-surface border border-border hover:border-gray-400 transition-colors">
+        <button onClick={() => mutate()} className="p-2 rounded-lg bg-surface border border-border hover:border-gray-400 transition-colors" aria-label="Refresh jobs">
           <RefreshCw className="w-4 h-4 text-gray-400" />
         </button>
       </div>

@@ -18,6 +18,9 @@
 <a href="#"><img src="https://img.shields.io/badge/Despliegue-AIR--GAP_ONPREM-000000?style=for-the-badge" alt="Despliegue"></a>
 <a href="#"><img src="https://img.shields.io/badge/LLM-Qwen_·_Llama_LOCAL-d97706?style=for-the-badge" alt="LLM"></a>
 <a href="#"><img src="https://img.shields.io/badge/8_DISCIPLINAS-MULTI--INT-22d3ee?style=for-the-badge" alt="Multi-INT"></a>
+<a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/CI/CD-GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions" alt="CI/CD"></a>
+<a href="#"><img src="https://img.shields.io/badge/Observabilidad-Prometheus_·_Grafana-E6522C?style=for-the-badge&logo=prometheus" alt="Observabilidad"></a>
+<a href="runbooks/slo-sla.md"><img src="https://img.shields.io/badge/SLO-99.9%25-00C853?style=for-the-badge" alt="SLO"></a>
 <a href="#"><img src="https://img.shields.io/badge/Licencia-MIT_uso_restringido-eab308?style=for-the-badge" alt="License"></a>
 
 <br>
@@ -212,6 +215,8 @@ make docker-full
 | 📊 [Dashboard Compliance](compliance/consolidated_compliance_dashboard.md) | Compliance officers |
 | 🇪🇸 [ENS Alta — Matriz](compliance/ENS_ALTA_matrix.md) | Auditores ENS |
 | 📋 [SOPs Operativos (7)](docs/SOPs/) | Operadores, IR Leads |
+| 🆘 [Runbooks de Incidentes](runbooks/) | Respuesta a emergencias |
+| 💾 [Backup Script](scripts/backup_db.sh) | DB cifrado + S3 + rotación |
 | ⚙ [Makefile](Makefile) | DevOps |
 
 ---
@@ -238,15 +243,188 @@ Detalle por control en [compliance/consolidated_compliance_dashboard.md](complia
 
 ---
 
+## 🆕 Novedades — Mejoras Operativas v2.1
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🤖 CI/CD Automatizado
+Cada pull request pasa por **8 controles automáticos**:
+lint → type-check → tests → SAST → 
+escaneo de secretos → auditoría de dependencias → build Docker.
+Nada roto llega a producción.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔐 Gestión de Secretos
+Todos los secretos se escanean en cada PR. 
+**Ninguna clave, token o contraseña** puede colarse en el código.
+Los defaults inseguros se rechazan al arrancar.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📊 Observabilidad Total
+**Logs estructurados** con `correlation_id` para trazar cada petición.
+**10 métricas Prometheus**: latencia, tasa de error, profundidad de cola,
+jobs fallados, salud de DB y Redis.
+**Endpoint `/metrics`** listo para Grafana.
+
+</td>
+<td valign="top">
+
+### 🔔 Alertas en Tiempo Real
+8 reglas de alerta que disparan cuando:
+- La cola de trabajos se acumula (>100)
+- Falla el encolado de trabajos
+- Hay errores de autenticación masivos
+- La DB o Redis caen
+- La latencia supera los 2 segundos
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🏭 Entornos Multi-entorno
+Validación **fail-fast** al arrancar: si falta una variable 
+obligatoria o contiene `CHANGE_ME`, el servidor **no se inicia**.
+Paridad entre desarrollo, staging y producción.
+
+</td>
+<td valign="top">
+
+### 💾 Backups y DR
+Backup cifrado de PostgreSQL con GPG.
+Subida automática a S3.
+Rotación: 90 días de retención.
+**RPO: 24h · RTO: 4h**.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 📘 Runbooks de Incidentes
+4 runbooks documentados:
+
+| Incidente | MTTR |
+|-----------|------|
+| Auth comprometida | ≤ 1 h |
+| Cola/Redis caída | ≤ 30 min |
+| Degradación API | ≤ 1 h |
+| Rollback | ≤ 20 min |
+
+</td>
+<td valign="top">
+
+### 📈 SLO / SLA
+| Métrica | Target |
+|---------|--------|
+| Disponibilidad API | ≥ 99.9% |
+| p95 latencia | ≤ 500 ms |
+| Éxito de jobs | ≥ 95% |
+| MTTR P1 | ≤ 2 h |
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🚀 Instalación (para cualquier persona — sin conocimientos técnicos)
+
+### ¿Qué necesitas?
+
+Solo un ordenador con **Windows, Mac o Linux** y ganas de probar.
+
+### Paso 1: Descargar el programa
+
+```bash
+# Pídele a un amigo técnico que te ayude con esto:
+git clone https://github.com/murdok1982/Atalaya-OSINT-AI-Platform
+cd Atalaya-OSINT-AI-Platform
+```
+
+> 💡 **Si no entiendes el comando**: solo necesitas descargar la carpeta
+> desde GitHub. Busca el botón verde "Code" → "Download ZIP", 
+> descomprime y abre la terminal en esa carpeta.
+
+### Paso 2: Encender los motores
+
+```bash
+# Una sola línea que lo prepara TODO:
+docker compose up -d
+```
+
+> ⏳ **Espera unos minutos** mientras se descargan las piezas.
+> Cuando veas que los mensajes paran, ya está listo.
+
+### Paso 3: Abrir la aplicación
+
+1. Abre tu navegador (Chrome, Edge, Firefox)
+2. Escribe en la barra de direcciones: **`http://localhost:3000`**
+3. ¡Listo! Ya ves la pantalla de inicio de Atalaya 🎉
+
+### ¿Y si algo sale mal?
+
+| Problema | Solución |
+|----------|----------|
+| Sale "puerto ocupado" | Cierra otros programas y prueba otra vez |
+| No carga la página | Espera 30 segundos y actualiza (F5) |
+| Pantalla en blanco | Ejecuta `docker compose logs backend` y copia el resultado en un issue de GitHub |
+
+> 🛟 **Si te pierdes**: abre un issue en https://github.com/murdok1982/Atalaya-OSINT-AI-Platform/issues
+> y explica lo que pasó. Respondemos en español.
+
+---
+
+## ⚙️ Configuración Rápida
+
+Solo tienes que tocar un archivo: **`.env`**
+
+```bash
+# 1. Crear el archivo de configuración
+cp .env.example .env
+
+# 2. Generar claves secretas seguras
+make generate-keys
+
+# 3. ¡A jugar! (el sistema te avisa si falta algo)
+docker compose up -d
+```
+
+### Las 3 cosas más importantes que revisar:
+
+| Variable | ¿Qué es? | ¿Cómo la consigo? |
+|----------|----------|-------------------|
+| `POSTGRES_PASSWORD` | Contraseña de la base de datos | Cualquier contraseña segura que inventes |
+| `REDIS_PASSWORD` | Contraseña de la memoria rápida | Otra contraseña diferente |
+| `SECRET_KEY` | Llave maestra de cifrado | `python scripts/generate_keys.py` (se genera sola) |
+
+> 🚨 **Importante**: No dejes `CHANGE_ME` en ninguna variable.
+> El sistema **no arrancará** si detecta valores por defecto.
+
+---
+
 ## 🛠 Observabilidad y Métricas
 
 Atalaya monitoriza cada operación mediante un stack completo de observabilidad:
 
-- **Métricas de API**: latencia, tasa de errores, rendimiento de endpoints
-- **Estado del Worker**: tasa de éxito de jobs, tiempos de procesamiento INT
-- **Seguridad**: intentos de login fallidos, bloqueos de IP en tiempo real
-- **LLM**: tokens consumidos, latencia por provider, classification distribution
-- **Audit**: estado de cadena hash, eventos por hora, anomalías
+| Componente | Lo que mide |
+|------------|-------------|
+| **📊 Prometheus** | 10+ métricas: latencia API p95, tasa error, profundidad cola, jobs fallados, salud DB/Redis, autenticaciones |
+| **📈 Grafana** | Dashboards en `http://localhost:3001` con todo en tiempo real |
+| **📝 Logs estructurados** | Cada petición tiene un `correlation_id` único para trazarla de principio a fin |
+| **🧵 Trazas distribuidas** | OpenTelemetry: HTTP → ARQ job → worker → resultado |
+| **🔔 Alertas** | 8 reglas que avisan si algo va mal (cola llena, DB caída, latencia alta) |
+| **📘 Runbooks** | [Guías paso a paso](runbooks/) para resolver incidentes sin pánico |
+
+Endpoint de métricas: `GET /metrics` (formato Prometheus)
 
 ---
 

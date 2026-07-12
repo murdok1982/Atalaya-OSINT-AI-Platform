@@ -48,7 +48,7 @@ function FieldRow({ label, description, children }: { label: string; description
   )
 }
 
-function SecretInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+function SecretInput({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder?: string; label?: string }) {
   const [show, setShow] = useState(false)
   return (
     <div className="relative">
@@ -57,9 +57,10 @@ function SecretInput({ value, onChange, placeholder }: { value: string; onChange
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder ?? '••••••••••••••••'}
+        aria-label={label ?? placeholder ?? 'Secret value'}
         className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm pr-9 focus:outline-none focus:border-blue-500"
       />
-      <button type="button" onClick={() => setShow(s => !s)} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+      <button type="button" onClick={() => setShow(s => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
         {show ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
       </button>
     </div>
@@ -125,40 +126,40 @@ function LLMTab({ providers }: { providers?: ProvidersConfig }) {
 
       <SectionCard title="Ollama (Local)">
         <FieldRow label="Ollama URL" description="Local Ollama server endpoint">
-          <input value={ollamaUrl} onChange={e => setOllamaUrl(e.target.value)} className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
+          <input value={ollamaUrl} onChange={e => setOllamaUrl(e.target.value)} aria-label="Ollama URL" className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
         </FieldRow>
         <FieldRow label="Default Model">
-          <input value={ollamaModel} onChange={e => setOllamaModel(e.target.value)} placeholder="llama3.1" className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
+          <input value={ollamaModel} onChange={e => setOllamaModel(e.target.value)} placeholder="llama3.1" aria-label="Default Model" className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
         </FieldRow>
         <ProviderStatus available={providers?.providers.find(p => p.name === 'ollama')?.available ?? false} name="Ollama" testing={testing === 'ollama'} onTest={() => testProvider('ollama')} />
       </SectionCard>
 
       <SectionCard title="OpenAI">
         <FieldRow label="API Key">
-          <SecretInput value={openaiKey} onChange={setOpenaiKey} placeholder="sk-…" />
+          <SecretInput value={openaiKey} onChange={setOpenaiKey} placeholder="sk-…" label="OpenAI API Key" />
         </FieldRow>
         <FieldRow label="Default Model">
-          <input value={openaiModel} onChange={e => setOpenaiModel(e.target.value)} className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
+          <input value={openaiModel} onChange={e => setOpenaiModel(e.target.value)} aria-label="Default Model" className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
         </FieldRow>
         <ProviderStatus available={providers?.providers.find(p => p.name === 'openai')?.available ?? false} name="OpenAI" testing={testing === 'openai'} onTest={() => testProvider('openai')} />
       </SectionCard>
 
       <SectionCard title="Anthropic">
         <FieldRow label="API Key">
-          <SecretInput value={anthropicKey} onChange={setAnthropicKey} placeholder="sk-ant-…" />
+          <SecretInput value={anthropicKey} onChange={setAnthropicKey} placeholder="sk-ant-…" label="Anthropic API Key" />
         </FieldRow>
         <FieldRow label="Default Model">
-          <input value={anthropicModel} onChange={e => setAnthropicModel(e.target.value)} className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
+          <input value={anthropicModel} onChange={e => setAnthropicModel(e.target.value)} aria-label="Default Model" className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
         </FieldRow>
         <ProviderStatus available={providers?.providers.find(p => p.name === 'anthropic')?.available ?? false} name="Anthropic" testing={testing === 'anthropic'} onTest={() => testProvider('anthropic')} />
       </SectionCard>
 
       <SectionCard title="OpenRouter">
         <FieldRow label="API Key">
-          <SecretInput value={openrouterKey} onChange={setOpenrouterKey} />
+          <SecretInput value={openrouterKey} onChange={setOpenrouterKey} label="OpenRouter API Key" />
         </FieldRow>
         <FieldRow label="Default Model">
-          <input value={openrouterModel} onChange={e => setOpenrouterModel(e.target.value)} className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
+          <input value={openrouterModel} onChange={e => setOpenrouterModel(e.target.value)} aria-label="Default Model" className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500" />
         </FieldRow>
         <ProviderStatus available={providers?.providers.find(p => p.name === 'openrouter')?.available ?? false} name="OpenRouter" testing={testing === 'openrouter'} onTest={() => testProvider('openrouter')} />
       </SectionCard>
@@ -219,7 +220,7 @@ function IntegrationsTab() {
             <p className="text-xs text-gray-500 mt-0.5">{intg.description}</p>
           </div>
           <div className="shrink-0">
-            <SecretInput value="" onChange={() => {}} placeholder={`${intg.key.toUpperCase()}_API_KEY`} />
+            <SecretInput value="" onChange={() => {}} placeholder={`${intg.key.toUpperCase()}_API_KEY`} label={`${intg.name} API Key`} />
           </div>
         </div>
       ))}
@@ -246,13 +247,14 @@ function TelegramTab() {
 
       <SectionCard title="Bot Configuration">
         <FieldRow label="Bot Token" description="From @BotFather on Telegram">
-          <SecretInput value={botToken} onChange={setBotToken} placeholder="1234567890:AAFxxx…" />
+          <SecretInput value={botToken} onChange={setBotToken} placeholder="1234567890:AAFxxx…" label="Telegram Bot Token" />
         </FieldRow>
         <FieldRow label="Allowed Chat IDs" description="Comma-separated numeric chat IDs allowed to control the bot">
           <input
             value={allowedChats}
             onChange={e => setAllowedChats(e.target.value)}
             placeholder="123456789,987654321"
+            aria-label="Allowed Chat IDs"
             className="w-64 bg-surface-2 border border-border rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-blue-500"
           />
         </FieldRow>

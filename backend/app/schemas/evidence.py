@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.evidence import EvidenceType
 
@@ -16,9 +16,9 @@ class EvidenceCreate(BaseModel):
     evidence_type: EvidenceType
     source_url: str = ""
     content_text: str | None = None
-    raw_data: dict[str, Any] = {}
+    raw_data: dict[str, Any] = Field(default_factory=dict)
     confidence_score: float = 0.7
-    tags: list[str] = []
+    tags: list[str] = Field(default_factory=list)
     is_sensitive: bool = False
 
 

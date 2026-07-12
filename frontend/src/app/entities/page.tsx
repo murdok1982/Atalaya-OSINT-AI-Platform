@@ -32,7 +32,7 @@ export default function EntitiesPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Entities</h1>
-        <button onClick={() => mutate()} className="p-2 rounded-lg bg-surface border border-border hover:border-gray-400 transition-colors">
+        <button onClick={() => mutate()} className="p-2 rounded-lg bg-surface border border-border hover:border-gray-400 transition-colors" aria-label="Refresh entities">
           <RefreshCw className="w-4 h-4 text-gray-400" />
         </button>
       </div>
@@ -44,6 +44,7 @@ export default function EntitiesPage() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search entities by value, label, or source..."
+          aria-label="Search entities"
           className="w-full bg-surface border border-border rounded-lg pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-blue-500"
         />
       </div>

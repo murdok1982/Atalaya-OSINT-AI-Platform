@@ -26,6 +26,6 @@ class WorkerSettings:
     max_jobs = 10
     job_timeout = 600
     keep_result = 3600
-    queue_name = "atalaya:jobs"
+    queue_name = _settings.JOB_QUEUE_NAME
     on_startup = startup
     on_shutdown = shutdown

@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://localhost:6379/0"
     REDIS_PASSWORD: str = ""
     REDIS_MAX_CONNECTIONS: int = 50
+    JOB_QUEUE_NAME: str = "atalaya:jobs"
 
     # Neo4j (Graph Database)
     NEO4J_URI: str = ""
@@ -76,6 +77,14 @@ class Settings(BaseSettings):
     LLM_FALLBACK_CHAIN: list[str] = ["ollama"]
     LLM_MAX_RETRIES: int = 3
     LLM_REQUEST_TIMEOUT: int = 120
+
+    # Bootstrap admin protection
+    # If set, /auth/bootstrap-admin requires this token via X-Bootstrap-Token header.
+    # If empty in production, a one-time token is generated at startup and logged.
+    BOOTSTRAP_ADMIN_TOKEN: str = ""
+    # Comma-separated list of IPs/ranges allowed to call bootstrap-admin.
+    # Empty means any IP (token-gated only). Example: "127.0.0.1,10.0.0.0/8"
+    BOOTSTRAP_ALLOWED_IPS: list[str] = Field(default_factory=list)
 
     # State-grade LLM gating
     # When False (default), external LLM providers (OpenAI/Anthropic/OpenRouter)
@@ -249,6 +258,31 @@ class Settings(BaseSettings):
                 "in state-grade mode. Disable one of the flags or accept the risk."
             )
 
+        return self
+
+    @model_validator(mode="after")
+    def fail_fast_on_missing_required(self) -> Self:
+        required = {
+            "DATABASE_URL": self.DATABASE_URL,
+            "REDIS_URL": self.REDIS_URL,
+            "SECRET_KEY": self.SECRET_KEY,
+        }
+        for name, val in required.items():
+            if not val or val == _INSECURE_SECRET or "CHANGE_ME" in str(val):
+                raise ValueError(
+                    f"{name} is required and must not contain 'CHANGE_ME'. "
+                    f"Check your .env file."
+                )
+        if self.ENVIRONMENT != "development":
+            if not self.SECRET_KEY or len(self.SECRET_KEY) < 32:
+                raise ValueError("SECRET_KEY must be at least 32 characters")
+            _REDIS_DEFAULTS = {"", "redis", "redis_pass", "password", "changeme"}
+            if self.REDIS_PASSWORD.lower() in _REDIS_DEFAULTS:
+                raise ValueError("REDIS_PASSWORD must be set to a strong value")
+            if "*" in self.CORS_ORIGINS:
+                raise ValueError("CORS_ORIGINS must not contain '*'")
+            if "*" in self.ALLOWED_HOSTS:
+                raise ValueError("ALLOWED_HOSTS must not contain '*'")
         return self
 
     @model_validator(mode="after")

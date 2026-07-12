@@ -12,7 +12,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.core.logging import configure_logging
+from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RateLimitMiddleware
 from app.core.waf import WAFSecurityHeadersMiddleware
 
@@ -104,12 +104,30 @@ if settings.is_production:
 
 @app.middleware("http")
 async def add_request_id(request: Request, call_next: Any) -> Any:
+    import structlog
     request_id = str(uuid.uuid4())
     request.state.request_id = request_id
     request.state.tenant_id = settings.DEFAULT_TENANT_ID
     request.state.classification = settings.DEFAULT_CLASSIFICATION
+    structlog.contextvars.clear_contextvars()
+    structlog.contextvars.bind_contextvars(correlation_id=request_id)
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
+    return response
+
+
+@app.middleware("http")
+async def metrics_middleware(request: Request, call_next: Any) -> Any:
+    import time
+    from app.core.metrics import http_requests, http_request_duration
+    path = request.url.path
+    method = request.method
+    start = time.monotonic()
+    response = await call_next(request)
+    duration = time.monotonic() - start
+    status_group = f"{response.status_code // 100}xx"
+    http_requests.labels(method=method, path=path, status=status_group).inc()
+    http_request_duration.labels(method=method, path=path).observe(duration)
     return response
 
 
@@ -177,10 +195,18 @@ async def health_check() -> dict[str, Any]:
     from app.db.session import check_database_connection, check_redis_connection
     import time as _time
 
+    from app.core.metrics import db_up, redis_up
+
     db_ok = await check_database_connection()
     redis_ok = await check_redis_connection()
 
+    db_up.set(1 if db_ok else 0)
+    redis_up.set(1 if redis_ok else 0)
+
     overall = "healthy" if (db_ok and redis_ok) else "degraded"
+
+    logger = get_logger("health")
+    logger.info("health_check", status=overall, database=db_ok, redis=redis_ok)
 
     return {
         "status": overall,
@@ -191,6 +217,12 @@ async def health_check() -> dict[str, Any]:
             "redis": "ok" if redis_ok else "error",
         },
     }
+
+
+@app.get("/metrics", tags=["Observability"])
+async def metrics() -> Any:
+    from app.core.metrics import metrics_response
+    return metrics_response()
 
 
 @app.get("/health/ready", tags=["Health"])

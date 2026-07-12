@@ -36,6 +36,7 @@ async def list_jobs(
     user: Annotated[object, Depends(require_scope("read:cases"))],
     case_id: str | None = None,
     status_filter: str | None = Query(None, alias="status"),
+    created_since: str | None = Query(None, alias="created_since"),
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
 ) -> list[JobListItem]:
@@ -47,7 +48,6 @@ async def list_jobs(
         getattr(user, "scopes", []) or []
     )
     if not is_admin:
-        # Either job's case belongs to user OR job has no case and user created it.
         q = q.where(
             (Case.operator_id == user.id)  # type: ignore[attr-defined]
             | ((Job.case_id.is_(None)) & (Job.created_by == user.id))  # type: ignore[attr-defined]
@@ -56,6 +56,15 @@ async def list_jobs(
         q = q.where(Job.case_id == case_id)
     if status_filter:
         q = q.where(Job.status == status_filter)
+    if created_since:
+        try:
+            since_dt = datetime.fromisoformat(created_since)
+            q = q.where(Job.created_at >= since_dt)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="created_since must be an ISO-8601 datetime string",
+            )
     q = q.order_by(Job.created_at.desc()).offset(skip).limit(limit)
     result = await db.execute(q)
     return [JobListItem.model_validate(j) for j in result.scalars().all()]
@@ -84,15 +93,22 @@ async def create_job(
     await db.refresh(job)
 
     # Enqueue via ARQ
+    from app.jobs.tasks import enqueue_job  # noqa: PLC0415
     try:
-        from app.jobs.tasks import enqueue_job  # noqa: PLC0415
         arq_id = await enqueue_job(job)
         job.arq_job_id = arq_id
         job.status = JobStatus.QUEUED
         await db.commit()
         await db.refresh(job)
-    except Exception:
-        pass
+    except Exception as exc:
+        job.status = JobStatus.FAILED
+        job.error_message = f"Enqueue failed: {exc}"
+        await db.commit()
+        await db.refresh(job)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Failed to enqueue job: {exc}",
+        )
 
     return JobResponse.model_validate(job)
 

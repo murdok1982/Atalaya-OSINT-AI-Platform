@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.case import CaseClassification, CasePriority, CaseStatus
 
@@ -12,7 +12,7 @@ class CaseCreate(BaseModel):
     description: str = ""
     priority: CasePriority = CasePriority.MEDIUM
     classification: CaseClassification = CaseClassification.UNCLASSIFIED
-    tags: list[str] = []
+    tags: list[str] = Field(default_factory=list)
     scope_notes: str = ""
 
 

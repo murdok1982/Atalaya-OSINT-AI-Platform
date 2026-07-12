@@ -5,27 +5,49 @@ from datetime import datetime, timezone
 from typing import Any
 
 from app.core.logging import get_logger
+from app.core.metrics import queue_enqueued, queue_latency, queue_duration, queue_depth, queue_retries
 
 logger = get_logger(__name__)
 
 
+_pool = None
+
+
+async def _get_pool():
+    global _pool
+    if _pool is None:
+        from arq import create_pool  # noqa: PLC0415
+        from arq.connections import RedisSettings  # noqa: PLC0415
+        from app.core.config import settings  # noqa: PLC0415
+
+        _pool = await create_pool(RedisSettings.from_dsn(settings.REDIS_URL))
+    return _pool
+
+
+async def close_pool():
+    global _pool
+    if _pool is not None:
+        await _pool.aclose()
+        _pool = None
+
+
 async def enqueue_job(job: Any) -> str:
     """Enqueue a job to ARQ. Returns ARQ job ID."""
-    from app.db.session import redis_client  # noqa: PLC0415
-    from arq import create_pool  # noqa: PLC0415
-    from arq.connections import RedisSettings  # noqa: PLC0415
-    from app.core.config import settings  # noqa: PLC0415
-
-    pool = await create_pool(RedisSettings.from_dsn(settings.REDIS_URL))
+    pool = await _get_pool()
     arq_job = await pool.enqueue_job(
         "run_coordinator_job",
         job_id=str(job.id),
         case_id=str(job.case_id),
         task_description=job.input_params.get("task_description", ""),
         operator_id=str(job.created_by),
+        _job_timestamp=datetime.now(timezone.utc).timestamp(),
     )
-    await pool.aclose()
-    return arq_job.job_id if arq_job else str(uuid.uuid4())
+    if arq_job is None:
+        queue_enqueued.labels(job_type=job.job_type, status="failed").inc()
+        raise RuntimeError(f"ARQ enqueue returned None for job {job.id}")
+    queue_enqueued.labels(job_type=job.job_type, status="enqueued").inc()
+    queue_depth.labels(queue_name="atalaya:jobs").inc()
+    return arq_job.job_id
 
 
 async def run_coordinator_job(
@@ -48,7 +70,14 @@ async def run_coordinator_job(
     from sqlalchemy import select  # noqa: PLC0415
     import json  # noqa: PLC0415
 
-    logger.info("job_starting", job_id=job_id, case_id=case_id)
+    from app.core.config import settings as _cfg
+    enqueue_ts = ctx.get("job_timestamp")
+    if enqueue_ts:
+        queue_latency.labels(job_type="COORDINATOR").observe(
+            datetime.now(timezone.utc).timestamp() - enqueue_ts
+        )
+
+    logger.info("job_starting", job_id=job_id, case_id=case_id, correlation_id=ctx.get("correlation_id"))
 
     async with AsyncSessionLocal() as db:
         result = await db.execute(select(Job).where(Job.id == job_id))
@@ -115,10 +144,15 @@ async def run_coordinator_job(
             job.result_summary = agent_result.raw_output[:500] if agent_result.raw_output else f"Collected {len(agent_result.findings)} findings"
             await db.commit()
 
+            queue_duration.labels(job_type="COORDINATOR", status="completed").observe(duration)
+            queue_depth.labels(queue_name="atalaya:jobs").dec()
             logger.info("job_completed", job_id=job_id, findings=len(agent_result.findings), duration_s=duration)
             return {"success": True, "findings_count": len(agent_result.findings)}
 
         except Exception as exc:
+            duration = (datetime.now(timezone.utc) - job.started_at).total_seconds() if job.started_at else 0
+            queue_duration.labels(job_type="COORDINATOR", status="failed").observe(duration)
+            queue_depth.labels(queue_name="atalaya:jobs").dec()
             logger.error("job_failed", job_id=job_id, error=str(exc))
             job.status = JobStatus.FAILED
             job.error_message = str(exc)

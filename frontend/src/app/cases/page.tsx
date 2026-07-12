@@ -8,6 +8,7 @@ import { formatRelativeTime, getStatusColor, getPriorityColor } from '@/lib/util
 import { Plus, FolderOpen } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
+import { Dialog } from '@/components/ui/Dialog'
 
 const STATUS_OPTIONS = ['ALL', 'OPEN', 'ACTIVE', 'CLOSED', 'ARCHIVED']
 const PRIORITY_OPTIONS = ['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
@@ -36,8 +37,8 @@ export default function CasesPage() {
       setNewTitle('')
       setNewDesc('')
       mutate()
-    } catch (e: any) {
-      toast.error(`Failed: ${e.message}`)
+    } catch (e: unknown) {
+      toast.error(`Failed: ${e instanceof Error ? e.message : 'Unknown error'}`)
     } finally {
       setCreating(false)
     }
@@ -79,42 +80,40 @@ export default function CasesPage() {
       </div>
 
       {/* New case modal */}
-      {showNew && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-surface border border-border rounded-xl p-6 w-full max-w-md space-y-4">
-            <h2 className="font-semibold text-lg">New Investigation</h2>
-            <div>
-              <label className="text-xs text-gray-400 mb-1 block">Title *</label>
-              <input
-                value={newTitle}
-                onChange={e => setNewTitle(e.target.value)}
-                placeholder="Investigation title..."
-                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-              />
-            </div>
-            <div>
-              <label className="text-xs text-gray-400 mb-1 block">Description</label>
-              <textarea
-                value={newDesc}
-                onChange={e => setNewDesc(e.target.value)}
-                rows={3}
-                placeholder="Scope, objectives, authorization notes..."
-                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 resize-none"
-              />
-            </div>
-            <div className="flex gap-3 justify-end">
-              <button onClick={() => setShowNew(false)} className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">Cancel</button>
-              <button
-                onClick={handleCreate}
-                disabled={creating || !newTitle.trim()}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg text-sm font-medium transition-colors"
-              >
-                {creating ? 'Creating...' : 'Create Case'}
-              </button>
-            </div>
-          </div>
+      <Dialog open={showNew} onClose={() => setShowNew(false)} labelledBy="new-case-title">
+        <h2 id="new-case-title" className="font-semibold text-lg">New Investigation</h2>
+        <div>
+          <label htmlFor="new-case-title-input" className="text-xs text-gray-400 mb-1 block">Title *</label>
+          <input
+            id="new-case-title-input"
+            value={newTitle}
+            onChange={e => setNewTitle(e.target.value)}
+            placeholder="Investigation title..."
+            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+          />
         </div>
-      )}
+        <div>
+          <label htmlFor="new-case-desc" className="text-xs text-gray-400 mb-1 block">Description</label>
+          <textarea
+            id="new-case-desc"
+            value={newDesc}
+            onChange={e => setNewDesc(e.target.value)}
+            rows={3}
+            placeholder="Scope, objectives, authorization notes..."
+            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 resize-none"
+          />
+        </div>
+        <div className="flex gap-3 justify-end">
+          <button onClick={() => setShowNew(false)} className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">Cancel</button>
+          <button
+            onClick={handleCreate}
+            disabled={creating || !newTitle.trim()}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg text-sm font-medium transition-colors"
+          >
+            {creating ? 'Creating...' : 'Create Case'}
+          </button>
+        </div>
+      </Dialog>
 
       {/* Cases grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

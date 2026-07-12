@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.report import ReportFormat, ReportType
 
@@ -10,7 +10,7 @@ from app.models.report import ReportFormat, ReportType
 class ReportGenerateRequest(BaseModel):
     case_id: str
     report_type: ReportType = ReportType.EXECUTIVE_SUMMARY
-    entity_ids: list[str] = []
+    entity_ids: list[str] = Field(default_factory=list)
     format: ReportFormat = ReportFormat.MARKDOWN
 
 

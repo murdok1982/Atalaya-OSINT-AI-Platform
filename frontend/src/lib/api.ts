@@ -1,12 +1,15 @@
 import type { Case, Entity, Evidence, Job } from '@/types'
 
 const API_BASE = '/api/v1'
-const TOKEN_KEY = 'access_token'
-const REFRESH_KEY = 'refresh_token'
 
 // ---------------------------------------------------------------------------
-// Token helpers — sessionStorage is the SoR. Cleared on 401 / logout.
+// // Token helpers — sessionStorage is the SoR. Cleared on 401 / logout.
+// // DEPRECATED: auth is now handled via HttpOnly cookies. These remain as a
+// // fallback for non-browser clients or custom integrations.
 // ---------------------------------------------------------------------------
+
+const TOKEN_KEY = 'access_token'
+const REFRESH_KEY = 'refresh_token'
 
 export function getAccessToken(): string | null {
   if (typeof window === 'undefined') return null
@@ -31,10 +34,8 @@ function getAuthHeader(): Record<string, string> {
 }
 
 function handleUnauthorized(): void {
-  if (typeof window === 'undefined') return
   clearAccessToken()
-  // Avoid bouncing if we're already at /login.
-  if (!window.location.pathname.startsWith('/login')) {
+  if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
     window.location.href = '/login'
   }
 }
@@ -48,9 +49,7 @@ export interface LoginResponse {
   refresh_token?: string
   token_type?: string
   expires_in?: number
-  /** When true, the client must present a TOTP code via /auth/mfa/verify. */
   mfa_required?: boolean
-  /** Short-lived JWT proving password step succeeded. */
   mfa_ticket?: string
 }
 
@@ -64,7 +63,6 @@ export interface MeResponse {
   username: string
   email: string
   scopes: string[]
-  /** State-product capability: the user's clearance level. */
   clearance_level?: string
   is_admin?: boolean
 }
@@ -87,14 +85,24 @@ export interface AuditVerifyResponse {
   message?: string
 }
 
+export interface SystemHealth {
+  status: 'ok' | 'degraded' | 'down'
+  db: boolean
+  redis: boolean
+  version: string
+  uptime_seconds: number
+}
+
 // ---------------------------------------------------------------------------
-// Core fetchers
+// Core fetchers — auth handled via HttpOnly cookies (sent automatically)
 // ---------------------------------------------------------------------------
 
 export async function fetcher<T>(url: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${url}`, {
-    headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
-  })
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  const bearer = getAuthHeader()
+  if (bearer.Authorization) headers.Authorization = bearer.Authorization
+
+  const res = await fetch(`${API_BASE}${url}`, { headers })
   if (res.status === 401) {
     handleUnauthorized()
     throw new Error('Unauthorized')
@@ -111,9 +119,13 @@ async function request<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  const bearer = getAuthHeader()
+  if (bearer.Authorization) headers.Authorization = bearer.Authorization
+
   const res = await fetch(`${API_BASE}${path}`, {
     method,
-    headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   })
   if (res.status === 401) {
@@ -136,20 +148,17 @@ export const api = {
   // Auth
   login: (username: string, password: string) =>
     request<LoginResponse>('POST', '/auth/login', { username, password }),
-  /** Second leg of login when ``mfa_required`` is true. */
   verifyMfa: (payload: { mfa_ticket: string; code: string }) =>
     request<LoginResponse>('POST', '/auth/mfa/verify', payload),
-  /** Returns a fresh secret + otpauth URI; call /auth/mfa/enable to bind it. */
   setupMfa: () => request<MfaSetupResponse>('POST', '/auth/mfa/setup'),
-  /** Bind a previously-generated secret. Sends X-MFA-Secret with the plaintext. */
   enableMfa: async (secret: string, code: string) => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-MFA-Secret': secret }
+    const bearer = getAuthHeader()
+    if (bearer.Authorization) headers.Authorization = bearer.Authorization
+
     const res = await fetch(`${API_BASE}/auth/mfa/enable`, {
       method: 'POST',
-      headers: {
-        ...getAuthHeader(),
-        'Content-Type': 'application/json',
-        'X-MFA-Secret': secret,
-      },
+      headers,
       body: JSON.stringify({ code }),
     })
     if (res.status === 401) {
@@ -161,11 +170,10 @@ export const api = {
   disableMfa: (code: string) =>
     request<void>('POST', '/auth/mfa/disable', { code }),
   logout: async () => {
-    const refresh = typeof window !== 'undefined' ? sessionStorage.getItem(REFRESH_KEY) : null
     try {
-      await request<void>('POST', '/auth/logout', refresh ? { refresh_token: refresh } : undefined)
+      await request<void>('POST', '/auth/logout')
     } catch {
-      /* swallow — UI flow proceeds regardless */
+      /* swallow */
     }
     clearAccessToken()
   },
@@ -204,9 +212,13 @@ export const api = {
   uploadEvidence: async (caseId: string, file: File) => {
     const formData = new FormData()
     formData.append('file', file)
+    const headers: Record<string, string> = {}
+    const bearer = getAuthHeader()
+    if (bearer.Authorization) headers.Authorization = bearer.Authorization
+
     const res = await fetch(`${API_BASE}/evidence/upload?case_id=${caseId}`, {
       method: 'POST',
-      headers: getAuthHeader(),
+      headers,
       body: formData,
     })
     if (res.status === 401) {
@@ -227,9 +239,7 @@ export const api = {
   }) => request<{ job_id: string }>('POST', '/reports/generate', data),
 
   // Audit
-  /** TODO(backend): GET /audit?limit=&offset= — returns AuditEvent[] */
   listAudit: (limit = 100) =>
     fetcher<AuditEvent[]>(`/audit?limit=${limit}`),
-  /** TODO(backend): GET /audit/verify — returns AuditVerifyResponse */
   verifyAudit: () => fetcher<AuditVerifyResponse>('/audit/verify'),
 }

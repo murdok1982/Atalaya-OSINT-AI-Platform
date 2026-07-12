@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import ipaddress
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Request, Response, status, Header
 from sqlalchemy import select, update
 
 from app.api.deps import AdminUser, CurrentUser, DBSession, get_token_blacklist
 from app.core.audit import AuditAction, AuditContext, log_audit
 from app.core.bruteforce import BruteForceProtector
+from app.core.config import settings
 from app.core.events_bus import EventType, AtalayaEvent, event_bus
 from app.core.mfa import (
     encrypt_secret,
@@ -41,8 +43,29 @@ from app.schemas.user import (
 router = APIRouter()
 
 
-async def _issue_tokens_for(user: User, request: Request, db, client_ip: str) -> LoginResponse:
-    """Common path: emit access+refresh tokens, log audit, publish event."""
+def _set_auth_cookies(response: Response, token_pair) -> None:
+    response.set_cookie(
+        key="access_token",
+        value=token_pair.access_token,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        max_age=token_pair.expires_in,
+        path="/",
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=token_pair.refresh_token,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        max_age=token_pair.expires_in * 60,
+        path="/api/v1/auth",
+    )
+
+
+async def _issue_tokens_for(user: User, request: Request, response: Response, db, client_ip: str) -> LoginResponse:
+    """Common path: emit access+refresh tokens as HttpOnly cookies, log audit, publish event."""
     await db.execute(
         update(User)
         .where(User.id == user.id)
@@ -57,6 +80,8 @@ async def _issue_tokens_for(user: User, request: Request, db, client_ip: str) ->
         scopes=user.scopes,
         classification=getattr(user, "classification", "UNCLASSIFIED"),
     )
+
+    _set_auth_cookies(response, token_pair)
 
     await log_audit(
         AuditContext(
@@ -96,6 +121,7 @@ async def login(
     request: Request,
     body: LoginRequest,
     db: DBSession,
+    response: Response,
 ) -> LoginResponse:
     client_ip = request.client.host if request.client else "unknown"
 
@@ -151,7 +177,7 @@ async def login(
         )
         return LoginResponse(mfa_required=True, mfa_ticket=ticket)
 
-    return await _issue_tokens_for(user, request, db, client_ip)
+    return await _issue_tokens_for(user, request, response, db, client_ip)
 
 
 @router.post("/mfa/verify", response_model=LoginResponse)
@@ -159,6 +185,7 @@ async def mfa_verify(
     request: Request,
     body: MfaVerifyRequest,
     db: DBSession,
+    response: Response,
 ) -> LoginResponse:
     """Second leg of login: exchange ``mfa_ticket`` + TOTP for an access token."""
     client_ip = request.client.host if request.client else "unknown"
@@ -195,7 +222,7 @@ async def mfa_verify(
         )
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid MFA code")
 
-    return await _issue_tokens_for(user, request, db, client_ip)
+    return await _issue_tokens_for(user, request, response, db, client_ip)
 
 
 @router.post("/mfa/setup", response_model=MfaSetupResponse)
@@ -287,9 +314,17 @@ async def mfa_disable(
 
 
 @router.post("/refresh", response_model=Token)
-async def refresh(body: TokenRefresh, db: DBSession) -> Token:
+async def refresh(
+    body: TokenRefresh,
+    response: Response,
+    request: Request,
+    db: DBSession,
+) -> Token:
+    refresh_token_str = body.refresh_token or request.cookies.get("refresh_token", "")
+    if not refresh_token_str:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token required")
     try:
-        payload = verify_token(body.refresh_token)
+        payload = verify_token(refresh_token_str)
     except ValueError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
 
@@ -313,6 +348,8 @@ async def refresh(body: TokenRefresh, db: DBSession) -> Token:
 
     await blacklist.add(payload.jti, payload.exp.timestamp() if payload.exp else 0)
 
+    _set_auth_cookies(response, token_pair)
+
     return Token(
         access_token=token_pair.access_token,
         refresh_token=token_pair.refresh_token,
@@ -326,6 +363,7 @@ async def logout(
     request: Request,
     user: CurrentUser,
     db: DBSession,
+    response: Response,
     body: TokenRefresh | None = None,
 ) -> None:
     """Revoke the current access token and (if supplied) the paired refresh.
@@ -369,6 +407,9 @@ async def logout(
         ),
         db=db,
     )
+
+    response.delete_cookie("access_token", path="/")
+    response.delete_cookie("refresh_token", path="/api/v1/auth")
 
 
 @router.get("/me", response_model=UserResponse)
@@ -474,10 +515,14 @@ async def bootstrap_admin(
     body: UserCreate,
     db: DBSession,
     request: Request,
+    x_bootstrap_token: str | None = Header(None, alias="X-Bootstrap-Token"),
 ) -> User:
     """One-shot endpoint: only succeeds when no users exist (fresh install).
 
     Creates the first superuser. Subsequent calls return 409.
+
+    In state-grade mode, requires ``X-Bootstrap-Token`` header matching
+    the ``BOOTSTRAP_ADMIN_TOKEN`` configured server-side (set in .env).
     """
     existing_any = await db.execute(select(User).limit(1))
     if existing_any.scalar_one_or_none():
@@ -485,6 +530,36 @@ async def bootstrap_admin(
             status_code=status.HTTP_409_CONFLICT,
             detail="Bootstrap already complete; use POST /auth/register (admin-only)",
         )
+
+    client_ip = request.client.host if request.client else "unknown"
+
+    if settings.BOOTSTRAP_ALLOWED_IPS:
+        try:
+            req_ip = ipaddress.ip_address(client_ip)
+            allowed = any(
+                req_ip in ipaddress.ip_network(cidr, strict=False)
+                for cidr in settings.BOOTSTRAP_ALLOWED_IPS
+            )
+        except ValueError:
+            allowed = False
+        if not allowed:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Bootstrap not allowed from this IP",
+            )
+
+    if settings.STATE_GRADE_MODE:
+        expected = settings.BOOTSTRAP_ADMIN_TOKEN
+        if not expected:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Bootstrap is not configured. Set BOOTSTRAP_ADMIN_TOKEN in .env",
+            )
+        if not x_bootstrap_token or x_bootstrap_token != expected:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or missing X-Bootstrap-Token header",
+            )
 
     issues = validate_password_strength(body.password)
     if issues:

@@ -5,10 +5,11 @@ import { useParams, useRouter } from 'next/navigation'
 import useSWR from 'swr'
 import { fetcher, api } from '@/lib/api'
 import type { Case, Entity, Evidence, Job, Report } from '@/types'
-import { formatRelativeTime, formatAbsoluteTime, getStatusColor, getPriorityColor, getEntityTypeIcon, formatBytes, formatDuration } from '@/lib/utils'
+import { formatRelativeTime, formatAbsoluteTime, getStatusColor, getPriorityColor, getEntityTypeIcon, formatBytes, formatDuration, isSafeUrl } from '@/lib/utils'
 import { ArrowLeft, Plus, RefreshCw, Download, Trash2, ExternalLink, AlertCircle, Play } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
+import { Dialog } from '@/components/ui/Dialog'
 
 const TABS = ['Overview', 'Entities', 'Evidence', 'Jobs', 'Reports', 'Timeline'] as const
 type Tab = typeof TABS[number]
@@ -37,8 +38,8 @@ export default function CaseDetailPage() {
       setShowJobDialog(false)
       setJobTask('')
       mutateJobs()
-    } catch (e: any) {
-      toast.error(e.message)
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'Job launch failed')
     } finally {
       setLaunchingJob(false)
     }
@@ -61,8 +62,8 @@ export default function CaseDetailPage() {
       toast.success('Report generation started')
       setTab('Reports')
       mutateReports()
-    } catch (e: any) {
-      toast.error(e.message)
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'Report generation failed')
     }
   }
 
@@ -78,7 +79,7 @@ export default function CaseDetailPage() {
     <div className="space-y-5">
       {/* Header */}
       <div className="flex items-start gap-4">
-        <button onClick={() => router.push('/cases')} className="mt-0.5 p-1.5 rounded-lg hover:bg-surface-2 transition-colors text-gray-400 hover:text-white shrink-0">
+        <button onClick={() => router.push('/cases')} className="mt-0.5 p-1.5 rounded-lg hover:bg-surface-2 transition-colors text-gray-400 hover:text-white shrink-0" aria-label="Back to cases">
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div className="flex-1 min-w-0">
@@ -144,51 +145,49 @@ export default function CaseDetailPage() {
       {tab === 'Timeline' && <TimelineTab evidence={evidence ?? []} jobs={jobs ?? []} caseId={id} />}
 
       {/* Launch Job Dialog */}
-      {showJobDialog && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-surface border border-border rounded-xl p-6 w-full max-w-lg space-y-4">
-            <h2 className="font-semibold text-lg">Launch Intelligence Job</h2>
-            <div>
-              <label className="text-xs text-gray-400 mb-1 block">Job Type</label>
-              <select
-                value={jobType}
-                onChange={e => setJobType(e.target.value)}
-                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-              >
-                <option value="COORDINATOR">Coordinator (full pipeline)</option>
-                <option value="OSINT">OSINT Agent</option>
-                <option value="SOCMINT">SOCMINT Agent</option>
-                <option value="ENTITY_RESOLUTION">Entity Resolution</option>
-                <option value="SOURCE_VALIDATION">Source Validation</option>
-                <option value="REPORT_GENERATION">Report Generation</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-gray-400 mb-1 block">Task / Target *</label>
-              <textarea
-                value={jobTask}
-                onChange={e => setJobTask(e.target.value)}
-                rows={3}
-                placeholder="e.g. Investigate domain example.com — find subdomains, WHOIS, cert history, and social presence"
-                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 resize-none"
-              />
-            </div>
-            <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 text-xs text-yellow-400">
-              Jobs will only collect publicly available information. Ensure you have authorization to investigate the target.
-            </div>
-            <div className="flex gap-3 justify-end">
-              <button onClick={() => setShowJobDialog(false)} className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">Cancel</button>
-              <button
-                onClick={handleLaunchJob}
-                disabled={launchingJob || !jobTask.trim()}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg text-sm font-medium transition-colors"
-              >
-                {launchingJob ? 'Launching...' : 'Launch Job'}
-              </button>
-            </div>
-          </div>
+      <Dialog open={showJobDialog} onClose={() => setShowJobDialog(false)} labelledBy="launch-job-title">
+        <h2 id="launch-job-title" className="font-semibold text-lg">Launch Intelligence Job</h2>
+        <div>
+          <label htmlFor="job-type-select" className="text-xs text-gray-400 mb-1 block">Job Type</label>
+          <select
+            id="job-type-select"
+            value={jobType}
+            onChange={e => setJobType(e.target.value)}
+            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+          >
+            <option value="COORDINATOR">Coordinator (full pipeline)</option>
+            <option value="OSINT">OSINT Agent</option>
+            <option value="SOCMINT">SOCMINT Agent</option>
+            <option value="ENTITY_RESOLUTION">Entity Resolution</option>
+            <option value="SOURCE_VALIDATION">Source Validation</option>
+            <option value="REPORT_GENERATION">Report Generation</option>
+          </select>
         </div>
-      )}
+        <div>
+          <label htmlFor="job-task-input" className="text-xs text-gray-400 mb-1 block">Task / Target *</label>
+          <textarea
+            id="job-task-input"
+            value={jobTask}
+            onChange={e => setJobTask(e.target.value)}
+            rows={3}
+            placeholder="e.g. Investigate domain example.com — find subdomains, WHOIS, cert history, and social presence"
+            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 resize-none"
+          />
+        </div>
+        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 text-xs text-yellow-400">
+          Jobs will only collect publicly available information. Ensure you have authorization to investigate the target.
+        </div>
+        <div className="flex gap-3 justify-end">
+          <button onClick={() => setShowJobDialog(false)} className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">Cancel</button>
+          <button
+            onClick={handleLaunchJob}
+            disabled={launchingJob || !jobTask.trim()}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg text-sm font-medium transition-colors"
+          >
+            {launchingJob ? 'Launching...' : 'Launch Job'}
+          </button>
+        </div>
+      </Dialog>
     </div>
   )
 }
@@ -287,7 +286,7 @@ function EntitiesTab({ entities, caseId, onRefresh }: { entities: Entity[]; case
             <button key={t} onClick={() => setTypeFilter(t)} className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${typeFilter === t ? 'bg-blue-600 border-blue-600 text-white' : 'border-border text-gray-400 hover:border-gray-400'}`}>{t}</button>
           ))}
         </div>
-        <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-surface-2 text-gray-400"><RefreshCw className="w-3.5 h-3.5" /></button>
+        <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-surface-2 text-gray-400" aria-label="Refresh entities"><RefreshCw className="w-3.5 h-3.5" /></button>
       </div>
 
       {filtered.length === 0 ? (
@@ -325,7 +324,7 @@ function EvidenceTab({ evidence, caseId, onDelete, onRefresh }: { evidence: Evid
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-sm text-gray-400">{evidence.length} items</span>
-        <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-surface-2 text-gray-400"><RefreshCw className="w-3.5 h-3.5" /></button>
+        <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-surface-2 text-gray-400" aria-label="Refresh evidence"><RefreshCw className="w-3.5 h-3.5" /></button>
       </div>
 
       {evidence.length === 0 ? (
@@ -355,12 +354,12 @@ function EvidenceTab({ evidence, caseId, onDelete, onRefresh }: { evidence: Evid
                   <td className="px-4 py-3 text-xs text-gray-400">{formatRelativeTime(ev.collected_at)}</td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      {ev.source_url && (
-                        <a href={ev.source_url} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 transition-colors">
+                      {ev.source_url && isSafeUrl(ev.source_url) && (
+                        <a href={ev.source_url} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-blue-400 transition-colors" aria-label="Open source link">
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
-                      <button onClick={() => onDelete(ev.id)} className="text-gray-400 hover:text-red-400 transition-colors">
+                      <button onClick={() => onDelete(ev.id)} className="text-gray-400 hover:text-red-400 transition-colors" aria-label={`Delete evidence ${ev.title}`}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -380,7 +379,7 @@ function JobsTab({ jobs, onRefresh }: { jobs: Job[]; onRefresh: () => void }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-sm text-gray-400">{jobs.length} jobs</span>
-        <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-surface-2 text-gray-400"><RefreshCw className="w-3.5 h-3.5" /></button>
+        <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-surface-2 text-gray-400" aria-label="Refresh jobs"><RefreshCw className="w-3.5 h-3.5" /></button>
       </div>
       {jobs.length === 0 ? (
         <div className="text-center py-16 text-gray-500">No jobs for this case yet.</div>
@@ -420,7 +419,7 @@ function ReportsTab({ reports, caseId, onGenerate, onRefresh }: { reports: Repor
             </button>
           ))}
         </div>
-        <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-surface-2 text-gray-400"><RefreshCw className="w-3.5 h-3.5" /></button>
+        <button onClick={onRefresh} className="p-1.5 rounded-lg hover:bg-surface-2 text-gray-400" aria-label="Refresh reports"><RefreshCw className="w-3.5 h-3.5" /></button>
       </div>
       {reports.length === 0 ? (
         <div className="text-center py-16 text-gray-500">No reports generated yet.</div>

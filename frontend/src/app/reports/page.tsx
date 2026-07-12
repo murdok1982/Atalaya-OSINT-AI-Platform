@@ -7,6 +7,7 @@ import type { Report, Case } from '@/types'
 import { formatRelativeTime, getStatusColor } from '@/lib/utils'
 import { FileText, Download, Plus, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
+import { Dialog } from '@/components/ui/Dialog'
 
 const REPORT_TYPES = ['EXECUTIVE_SUMMARY', 'TECHNICAL', 'TIMELINE', 'ENTITY_REPORT', 'THREAT_ASSESSMENT', 'FULL']
 
@@ -29,8 +30,8 @@ export default function ReportsPage() {
       setShowNew(false)
       setSelectedCase('')
       mutate()
-    } catch (e: any) {
-      toast.error(e.message)
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : 'Generation failed')
     } finally {
       setGenerating(false)
     }
@@ -49,7 +50,7 @@ export default function ReportsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Reports</h1>
         <div className="flex items-center gap-2">
-          <button onClick={() => mutate()} className="p-2 rounded-lg bg-surface border border-border hover:border-gray-400 transition-colors">
+          <button onClick={() => mutate()} className="p-2 rounded-lg bg-surface border border-border hover:border-gray-400 transition-colors" aria-label="Refresh reports">
             <RefreshCw className="w-4 h-4 text-gray-400" />
           </button>
           <button
@@ -62,56 +63,55 @@ export default function ReportsPage() {
       </div>
 
       {/* New report dialog */}
-      {showNew && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-surface border border-border rounded-xl p-6 w-full max-w-md space-y-4">
-            <h2 className="font-semibold text-lg">Generate Report</h2>
-            <div>
-              <label className="text-xs text-gray-400 mb-1 block">Case *</label>
-              <select
-                value={selectedCase}
-                onChange={e => setSelectedCase(e.target.value)}
-                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-              >
-                <option value="">Select a case...</option>
-                {cases?.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-gray-400 mb-1 block">Report Type</label>
-              <select
-                value={reportType}
-                onChange={e => setReportType(e.target.value)}
-                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-              >
-                {REPORT_TYPES.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-gray-400 mb-1 block">Format</label>
-              <select
-                value={format}
-                onChange={e => setFormat(e.target.value)}
-                className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-              >
-                <option value="MARKDOWN">Markdown</option>
-                <option value="JSON">JSON</option>
-                <option value="PDF">PDF</option>
-              </select>
-            </div>
-            <div className="flex gap-3 justify-end">
-              <button onClick={() => setShowNew(false)} className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">Cancel</button>
-              <button
-                onClick={handleGenerate}
-                disabled={generating || !selectedCase}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg text-sm font-medium transition-colors"
-              >
-                {generating ? 'Generating...' : 'Generate'}
-              </button>
-            </div>
-          </div>
+      <Dialog open={showNew} onClose={() => setShowNew(false)} labelledBy="generate-report-title">
+        <h2 id="generate-report-title" className="font-semibold text-lg">Generate Report</h2>
+        <div>
+          <label htmlFor="report-case-select" className="text-xs text-gray-400 mb-1 block">Case *</label>
+          <select
+            id="report-case-select"
+            value={selectedCase}
+            onChange={e => setSelectedCase(e.target.value)}
+            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+          >
+            <option value="">Select a case...</option>
+            {cases?.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+          </select>
         </div>
-      )}
+        <div>
+          <label htmlFor="report-type-select" className="text-xs text-gray-400 mb-1 block">Report Type</label>
+          <select
+            id="report-type-select"
+            value={reportType}
+            onChange={e => setReportType(e.target.value)}
+            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+          >
+            {REPORT_TYPES.map(t => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="report-format-select" className="text-xs text-gray-400 mb-1 block">Format</label>
+          <select
+            id="report-format-select"
+            value={format}
+            onChange={e => setFormat(e.target.value)}
+            className="w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
+          >
+            <option value="MARKDOWN">Markdown</option>
+            <option value="JSON">JSON</option>
+            <option value="PDF">PDF</option>
+          </select>
+        </div>
+        <div className="flex gap-3 justify-end">
+          <button onClick={() => setShowNew(false)} className="px-4 py-2 text-sm text-gray-400 hover:text-white transition-colors">Cancel</button>
+          <button
+            onClick={handleGenerate}
+            disabled={generating || !selectedCase}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg text-sm font-medium transition-colors"
+          >
+            {generating ? 'Generating...' : 'Generate'}
+          </button>
+        </div>
+      </Dialog>
 
       {reports?.length === 0 ? (
         <div className="text-center py-20 text-gray-500">
