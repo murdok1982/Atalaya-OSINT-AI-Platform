@@ -68,7 +68,7 @@ prometheus-client==0.20.0
 
 # Report generation
 reportlab==4.2.2
-fpdf2==2.7.9
+fpdf2==2.8.7
 
 # Testing
 pytest==8.2.2
