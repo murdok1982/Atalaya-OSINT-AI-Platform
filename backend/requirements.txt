@@ -10,7 +10,7 @@ asyncpg==0.29.0
 alembic==1.13.2
 
 # Graph Database
-neo4j==5.21.0
+neo4j==6.2.0
 
 # Cache / Queue / Events
 redis[asyncio]==5.0.7
